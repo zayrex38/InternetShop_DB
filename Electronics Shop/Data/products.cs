@@ -20,6 +20,6 @@ namespace Electronics_Shop.Data
         
         public string specifications { get; set; }
 
-        public int Test2 { get; set; }
+        
     }
 }

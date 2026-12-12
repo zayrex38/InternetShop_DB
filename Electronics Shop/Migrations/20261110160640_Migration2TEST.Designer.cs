@@ -9,7 +9,7 @@ using Microsoft.EntityFrameworkCore.Storage.ValueConversion;
 
 namespace Electronics_Shop.Migrations
 {
-    [DbContext(typeof(DeaneryContext))]
+    [DbContext(typeof(ElectronicShopContext))]
     [Migration("20261110160640_Migration2TEST")]
     partial class Migration2TEST
     {

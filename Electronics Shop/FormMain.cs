@@ -5,49 +5,19 @@ namespace Electronics_Shop
 {
     public partial class FormMain : Form
     {
-        BindingList<products> productsList = new BindingList<products>
-        {
-            new products {id = 1, name = "NVIDIA GeForce RTX 5070", category = "Видеокарты",manufacturer = "NVIDIA", price = 1000}
-        };
-        BindingList<Customers> customersList = new BindingList<Customers>
-{
-    new Customers { id = 1, last_name = "Иванов", first_name = "Алексей", middle_name = "Сергеевич", birth_date = "01.10.2000", address = "г. Екатеринбург", email = "alex@mail.ru", login = "alexey", password = "123" }
-};
-        BindingList<couriers> couriersList = new BindingList<couriers>
-{
-    new couriers { courier_id = 1, last_name = "Петров", first_name = "Иван", middle_name = "Иванович", contact = "+79991112233" }
-};
-        BindingList<orders> ordersList = new BindingList<orders>
-{
-    new orders { id = 1, customer_id = 1, courier_id = 1, delivery_adrress = "ул. 8 Марта, 3", desired_date = "16.11.2026", order_date = "15.11.2026", status = "Создан" }
-};
-        BindingList<sold_products> soldProductsList = new BindingList<sold_products>
-{
-    new sold_products { id = 1, order_id = 1, product_id = 1, quantity = 1, sold_price = 65000, sale_data = "15.11.2026" }
-};
+        private readonly ElectronicShopContext _context;
 
         public FormMain()
         {
             InitializeComponent();
-
-            comboBox_sold_products.DataSource = productsList;
-            comboBox_sold_products.DisplayMember = "name";
-            comboBox_sold_products.ValueMember = "id";
-            comboBoxTables_why_BD.SelectedIndex = 0;
-
-            comboBox_customers_orders.DataSource = customersList;
-            comboBox_customers_orders.DisplayMember = "last_name";
-            comboBox_customers_orders.ValueMember = "id";
-
-            comboBox_courier_orders.DataSource = couriersList;
-            comboBox_courier_orders.DisplayMember = "last_name";
-            comboBox_courier_orders.ValueMember = "courier_id";
-
-            comboBox_id_order_sold_products.DataSource = ordersList;
-            comboBox_id_order_sold_products.DisplayMember = "id";
-            comboBox_id_order_sold_products.ValueMember = "id";
-
+            _context = new ElectronicShopContext();
             dataGridViewMain.AllowUserToAddRows = false;
+            dataGridViewMain.ReadOnly = false;
+            dataGridViewMain.AutoGenerateColumns = true;
+            dataGridViewMain.DataSource = mainBindingSource;
+
+            comboBoxTables_why_BD.SelectedIndex = 0;
+            LoadData();
 
 
 
@@ -83,59 +53,90 @@ namespace Electronics_Shop
 
         }
 
-        private void comboBoxTables_why_BD_SelectedIndexChanged(object sender, EventArgs e)
+        private void LoadData()
         {
-            panelCustomers.Visible = false;
-            panel_couries.Visible = false;
-            panel_orders.Visible = false;
-            panel_products.Visible = false;
-            panel_sold_products.Visible = false;
-
             switch (comboBoxTables_why_BD.SelectedIndex)
             {
                 case 0:
-                    panelCustomers.Visible = true;
-                    dataGridViewMain.DataSource = customersList;
+                    mainBindingSource.DataSource = _context.CustomersTable.ToList();
                     break;
                 case 1:
-                    panel_couries.Visible = true;
-                    dataGridViewMain.DataSource = couriersList;
+                    mainBindingSource.DataSource = _context.CouriersTable.ToList();
                     break;
                 case 2:
-                    panel_orders.Visible = true;
-                    dataGridViewMain.DataSource = ordersList;
+                    mainBindingSource.DataSource = _context.OrdersTable.ToList();
                     break;
                 case 3:
-                    panel_products.Visible = true;
-                    dataGridViewMain.DataSource = productsList;
+                    mainBindingSource.DataSource = _context.ProductsTable.ToList();
                     break;
                 case 4:
-                    panel_sold_products.Visible = true;
-                    dataGridViewMain.DataSource = soldProductsList;
+                    mainBindingSource.DataSource = _context.Sold_ProductsTable.ToList();
+                    break;
+            }
+
+            if (dataGridViewMain.Columns["id"] != null)
+                dataGridViewMain.Columns["id"].ReadOnly = true;
+            if (dataGridViewMain.Columns["courier_id"] != null)
+                dataGridViewMain.Columns["courier_id"].ReadOnly = true;
+            switch (comboBoxTables_why_BD.Text)
+            {
+                case "Товары":
+                    var defaultCategories = new[] { "Видеокарты", "Процессоры" };
+                    var categories = defaultCategories
+                        .Union(_context.ProductsTable.Select(p => p.category).Where(c => !string.IsNullOrWhiteSpace(c)))
+                        .ToList();
+                    ReplaceColumnWithComboBox("category", "Категория", categories, null, null);
                     break;
 
 
+                case "Заказы":
+                    ReplaceColumnWithComboBox("customer_id", "Покупатель", _context.CustomersTable.ToList(), "last_name", "id");
+                    ReplaceColumnWithComboBox("courier_id", "Курьер", _context.CouriersTable.ToList(), "last_name", "courier_id");
+
+                    var statuses = new[] { "Создан", "Подтвержден", "На доставке", "Выполнен" };
+                    ReplaceColumnWithComboBox("status", "Статус", statuses, null, null);
+                    break;
+
+                case "Проданные товары":
+                    ReplaceColumnWithComboBox("order_id", "Заказ", _context.OrdersTable.ToList(), "id", "id");
+                    ReplaceColumnWithComboBox("product_id", "Товар", _context.ProductsTable.ToList(), "name", "id");
+                    break;
+            }
+            string[] columnsToRemove = { "Customer", "Courier", "Order", "Product", "Orders", "SoldProducts" };
+            foreach (var colName in columnsToRemove)
+            {
+                if (dataGridViewMain.Columns[colName] != null)
+                    dataGridViewMain.Columns.Remove(colName);
             }
 
+
+
         }
 
-        private void save_click(object sender, EventArgs e)
+        private void comboBoxTables_why_BD_SelectedIndexChanged(object sender, EventArgs e)
         {
-            SaveInputs();
-            ClearInputs();
-
+            LoadData();
         }
 
-        private void cancel_click(object sender, EventArgs e)
-        {
-            ClearInputs();
 
-        }
+
+
+
 
         private void x_Click(object sender, EventArgs e)
         {
-            SearchInputs();
+            var searchForm = new FormSearch(comboBoxTables_why_BD.Text, _context);
+
+            if (searchForm.ShowDialog() == DialogResult.OK)
+            {
+                comboBoxTables_why_BD.SelectedItem = searchForm.SelectedTable;
+                mainBindingSource.DataSource = searchForm.SearchResult;
+                MessageBox.Show("Поиск выполнен успешно!", "Информация", MessageBoxButtons.OK, MessageBoxIcon.Information);
+            }
         }
+
+
+
 
         private void файлToolStripMenuItem_Click(object sender, EventArgs e)
         {
@@ -158,125 +159,9 @@ namespace Electronics_Shop
 
         }
 
-        private void ClearInputs()
-        {
-            //Курьеры
-            textBox_last_name_couriers.Clear();
-            textBox_first_name_couriers.Clear();
-            text_box_middle_name_couriers.Clear();
-            contact_box.Clear();
-
-            //Заказы
-            textBox_delivery_adress_orders.Clear();
-            status_create.Checked = false;
-            status_confirmed.Checked = false;
-            status_delivery.Checked = false;
-            status_complete.Checked = false;
-            dateTimePicker_order_date_orders.Value = DateTime.Now;
-            dateTimePicker_desired_date_orders.Value = DateTime.Now;
-
-            //Покупатели
-            textBox_password.Clear();
-            textBox_Login.Clear();
-            textBox_Email.Clear();
-            textBox1_address.Clear();
-            textBox_middle_name.Clear();
-            textBox_last_name.Clear();
-            textBox_first_name.Clear();
-            comboBox_category.Text = "";
-
-            //Товары
-            name_products_products.Clear();
-            textBox_manufacturer_products.Clear();
-            richTextBox_specifications_products.Clear();
-            numericUpDown_price_products.Value = 0;
-
-            //Проданные товары
-            numericUpDown1.Value = 1;
-            numericUpDown_price_sold_sold_products.Value = 0;
-            dateTimePicker_date_sold_sold_products.Value = DateTime.Now;
-
-        }
-
-        private void SaveInputs()
-        {
-            switch (comboBoxTables_why_BD.Text)
-            {
-
-                case "Покупатели":
-                    customersList.Add(new Customers
-                    {
-                        id = customersList.Count + 1,
-                        last_name = textBox_last_name.Text,
-                        first_name = textBox_first_name.Text,
-                        middle_name = textBox_middle_name.Text,
-                        birth_date = dateTimePicker_Birth_Date.Value.ToShortDateString(),
-                        address = textBox1_address.Text,
-                        email = textBox_Email.Text,
-                        login = textBox_Login.Text,
-                        password = textBox_password.Text
-                    });
-                    break;
-
-                case "Курьеры":
-                    couriersList.Add(new couriers
-                    {
-                        courier_id = couriersList.Count + 1,
-                        last_name = textBox_last_name_couriers.Text,
-                        first_name = textBox_first_name_couriers.Text,
-                        middle_name = text_box_middle_name_couriers.Text,
-                        contact = contact_box.Text
-                    });
-                    break;
-
-                case "Товары":
-                    productsList.Add(new products
-                    {
-                        id = productsList.Count + 1,
-                        name = name_products_products.Text,
-                        category = comboBox_category.Text,
-                        manufacturer = textBox_manufacturer_products.Text,
-                        price = numericUpDown_price_products.Value,
-                        specifications = richTextBox_specifications_products.Text
-                    });
-                    break;
 
 
-                case "Заказы":
-                    string selectedStatus = "Создан";
-                    if (status_confirmed.Checked) selectedStatus = "Подтвержден";
-                    else if (status_delivery.Checked) selectedStatus = "На доставке";
-                    else if (status_complete.Checked) selectedStatus = "Выполнен";
 
-                    ordersList.Add(new orders
-                    {
-                        id = ordersList.Count + 1,
-                        customer_id = (int)comboBox_customers_orders.SelectedValue,
-                        courier_id = (int)comboBox_courier_orders.SelectedValue,
-                        delivery_adrress = textBox_delivery_adress_orders.Text,
-                        desired_date = dateTimePicker_desired_date_orders.Value.ToShortDateString(),
-                        order_date = dateTimePicker_order_date_orders.Value.ToShortDateString(),
-                        status = selectedStatus
-
-                    });
-                    break;
-
-                case "Проданные товары":
-                    soldProductsList.Add(new sold_products
-                    {
-                        id = soldProductsList.Count + 1,
-                        order_id = (int)comboBox_sold_products.SelectedValue,
-                        product_id = productsList.Count,
-                        quantity = (int)numericUpDown1.Value,
-                        sold_price = numericUpDown_price_sold_sold_products.Value,
-                        sale_data = dateTimePicker_date_sold_sold_products.Value.ToShortDateString()
-
-
-                    });
-                    break;
-            }
-
-        }
 
         private void DeleteInputs()
         {
@@ -286,32 +171,7 @@ namespace Electronics_Shop
             }
         }
 
-        private void SearchInputs()
-        {
-            string search = box_text_find.Text.ToLower();
-            dataGridViewMain.CurrentCell = null;
 
-            for (int i = 0; i < dataGridViewMain.Rows.Count; i++)
-            {
-                bool find_sucsessful = false;
-
-                for (int j = 0; j < dataGridViewMain.Columns.Count; j++)
-                {
-                    if (dataGridViewMain.Rows[i].Cells[j].Value != null)
-                    {
-                        string text_from_cell = dataGridViewMain.Rows[i].Cells[j].Value.ToString().ToLower();
-
-                        if (text_from_cell.Contains(search))
-                        {
-                            find_sucsessful = true;
-                        }
-                    }
-                }
-
-                dataGridViewMain.Rows[i].Visible = find_sucsessful;
-            }
-
-        }
 
         private void date_sold_sold_products_Click(object sender, EventArgs e)
         {
@@ -335,13 +195,116 @@ namespace Electronics_Shop
 
         private void delete_button_Click(object sender, EventArgs e)
         {
-            DeleteInputs();
+            if (mainBindingSource.Current == null)
+            {
+                MessageBox.Show("Выберите запись для удаления!", "Виманание", MessageBoxButtons.OK, MessageBoxIcon.Warning);
+                return;
+            }
+
+            var result = MessageBox.Show(
+                "Вы уверен, что хотите удалить выбранную запись?",
+                "Подтверждение удаления",
+                MessageBoxButtons.YesNo,
+                MessageBoxIcon.Question);
+
+            if (result != DialogResult.Yes)
+                return;
+
+            try
+            {
+                _context.Remove(mainBindingSource.Current);
+                _context.SaveChanges();
+                LoadData();
+                MessageBox.Show("Запись успешно удалена!", "Информация", MessageBoxButtons.OK, MessageBoxIcon.Information);
+            }
+            catch (Exception ex)
+            {
+                MessageBox.Show(
+                    "Ошибка при удалении:" + ex.Message, "Ошибка", MessageBoxButtons.OK, MessageBoxIcon.Error);
+            }
         }
 
         private void dataGridViewMain_CellContentClick(object sender, DataGridViewCellEventArgs e)
         {
 
         }
+
+        private void box_text_find_TextChanged(object sender, EventArgs e)
+        {
+
+        }
+
+
+
+        private void bindingSource1_CurrentChanged(object sender, EventArgs e)
+        {
+
+        }
+
+        private void FormMain_Load(object sender, EventArgs e)
+        {
+            comboBoxTables_why_BD.SelectedIndex = 0;
+            LoadData();
+        }
+
+        private void FormMain_FormClosing(object sender, FormClosingEventArgs e)
+        {
+            _context.Dispose();
+        }
+
+        private void add_form_button_Click_1(object sender, EventArgs e)
+        {
+            var addForm = new FormAdd(comboBoxTables_why_BD.Text, _context);
+
+            if (addForm.ShowDialog() == DialogResult.OK)
+            {
+                LoadData();
+                MessageBox.Show("Запись успешно добавлена!", "Информация", MessageBoxButtons.OK, MessageBoxIcon.Information);
+            }
+        }
+
+
+        private void dataGridViewMain_CellEndEdit(object sender, DataGridViewCellEventArgs e)
+        {
+            try
+            {
+                mainBindingSource.EndEdit();
+                _context.SaveChanges();
+            }
+            catch (Exception ex)
+            {
+                MessageBox.Show("Ошибка при сохранении изменений" + ex.Message, "Ошибка", MessageBoxButtons.OK, MessageBoxIcon.Error);
+                LoadData();
+            }
+
+        }
+        private void ReplaceColumnWithComboBox(string columnName, string headerText, object dataSource, string displayMember, string valueMember)
+        {
+            var oldCol = dataGridViewMain.Columns[columnName];
+            if (oldCol == null) return;
+
+            int index = oldCol.Index;
+
+            var comboCol = new DataGridViewComboBoxColumn
+            {
+                Name = columnName,
+                DataPropertyName = columnName,
+                HeaderText = headerText,
+                DataSource = dataSource,
+                DisplayMember = displayMember,
+                ValueMember = valueMember,
+                DisplayStyle = DataGridViewComboBoxDisplayStyle.DropDownButton,
+                FlatStyle = FlatStyle.Flat
+            };
+
+            dataGridViewMain.Columns.RemoveAt(index);
+            dataGridViewMain.Columns.Insert(index, comboCol);
+        }
+
+        private void dataGridViewMain_DataError(object sender, DataGridViewDataErrorEventArgs e)
+        {
+            e.ThrowException = false;
+
+        }
     }
 }
- 

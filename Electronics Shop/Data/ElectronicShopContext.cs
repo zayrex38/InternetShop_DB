@@ -6,7 +6,7 @@ namespace Electronics_Shop.Data
 {
 
     using Microsoft.EntityFrameworkCore;
-    public class DeaneryContext : DbContext
+    public class ElectronicShopContext : DbContext
     {
         public DbSet<couriers> CouriersTable { get; set; }
         public DbSet<Customers> CustomersTable { get; set; }

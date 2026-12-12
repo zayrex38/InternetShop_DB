@@ -8,7 +8,7 @@ using Microsoft.EntityFrameworkCore.Storage.ValueConversion;
 
 namespace Electronics_Shop.Migrations
 {
-    [DbContext(typeof(DeaneryContext))]
+    [DbContext(typeof(ElectronicShopContext))]
     partial class DeaneryContextModelSnapshot : ModelSnapshot
     {
         protected override void BuildModel(ModelBuilder modelBuilder)
