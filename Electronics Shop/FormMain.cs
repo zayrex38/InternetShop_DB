@@ -109,6 +109,8 @@ namespace Electronics_Shop
                     dataGridViewMain.Columns.Remove(colName);
             }
 
+            button_analytics.Visible = (comboBoxTables_why_BD.Text == "Проданные товары");
+
 
 
         }
@@ -305,6 +307,12 @@ namespace Electronics_Shop
         {
             e.ThrowException = false;
 
+        }
+
+        private void button_analytics_Click(object sender, EventArgs e)
+        {
+            var analyticsForm = new AnalyticsForm(_context);
+            analyticsForm.ShowDialog();
         }
     }
 }
