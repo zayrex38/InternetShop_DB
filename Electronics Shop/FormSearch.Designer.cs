@@ -93,9 +93,9 @@
             first_name = new Label();
             textBox_last_name = new TextBox();
             last_name = new Label();
+            search_button_click = new Button();
             label3 = new Label();
             comboBoxTables_why_BD = new ComboBox();
-            search_button_click = new Button();
             panel_sold_products.SuspendLayout();
             ((System.ComponentModel.ISupportInitialize)numericUpDown_price_sold_sold_products).BeginInit();
             ((System.ComponentModel.ISupportInitialize)numericUpDown1).BeginInit();
@@ -750,6 +750,16 @@
             last_name.TabIndex = 0;
             last_name.Text = "Фамилия";
             // 
+            // search_button_click
+            // 
+            search_button_click.Location = new Point(112, 293);
+            search_button_click.Name = "search_button_click";
+            search_button_click.Size = new Size(190, 23);
+            search_button_click.TabIndex = 24;
+            search_button_click.Text = "Начать поиск";
+            search_button_click.UseVisualStyleBackColor = true;
+            search_button_click.Click += buttonSearch_Click;
+            // 
             // label3
             // 
             label3.AutoSize = true;
@@ -770,16 +780,6 @@
             comboBoxTables_why_BD.Name = "comboBoxTables_why_BD";
             comboBoxTables_why_BD.Size = new Size(160, 23);
             comboBoxTables_why_BD.TabIndex = 23;
-            // 
-            // search_button_click
-            // 
-            search_button_click.Location = new Point(112, 293);
-            search_button_click.Name = "search_button_click";
-            search_button_click.Size = new Size(190, 23);
-            search_button_click.TabIndex = 24;
-            search_button_click.Text = "Начать поиск";
-            search_button_click.UseVisualStyleBackColor = true;
-            search_button_click.Click += buttonSearch_Click;
             // 
             // FormSearch
             // 
@@ -880,8 +880,8 @@
         private TextBox textBox_last_name;
         private Label last_name;
         private Label WHY_BD;
+        private Button search_button_click;
         private Label label3;
         private ComboBox comboBoxTables_why_BD;
-        private Button search_button_click;
     }
 }

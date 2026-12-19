@@ -42,6 +42,7 @@
             оПрограммеToolStripMenuItem = new ToolStripMenuItem();
             add_form_button = new Button();
             button_analytics = new Button();
+            button_report = new Button();
             ((System.ComponentModel.ISupportInitialize)dataGridViewMain).BeginInit();
             ((System.ComponentModel.ISupportInitialize)mainBindingSource).BeginInit();
             menuStrip1.SuspendLayout();
@@ -159,7 +160,7 @@
             // 
             // button_analytics
             // 
-            button_analytics.Location = new Point(495, 356);
+            button_analytics.Location = new Point(657, 356);
             button_analytics.Margin = new Padding(3, 2, 3, 2);
             button_analytics.Name = "button_analytics";
             button_analytics.Size = new Size(156, 22);
@@ -169,11 +170,22 @@
             button_analytics.Visible = false;
             button_analytics.Click += button_analytics_Click;
             // 
+            // button_report
+            // 
+            button_report.Location = new Point(495, 356);
+            button_report.Name = "button_report";
+            button_report.Size = new Size(156, 23);
+            button_report.TabIndex = 16;
+            button_report.Text = "Сформировать отчет";
+            button_report.UseVisualStyleBackColor = true;
+            button_report.Click += button_report_Click;
+            // 
             // FormMain
             // 
             AutoScaleDimensions = new SizeF(7F, 15F);
             AutoScaleMode = AutoScaleMode.Font;
             ClientSize = new Size(1276, 384);
+            Controls.Add(button_report);
             Controls.Add(button_analytics);
             Controls.Add(add_form_button);
             Controls.Add(button_find);
@@ -216,5 +228,6 @@
         private Button add_form_button;
         private BindingSource mainBindingSource;
         private Button button_analytics;
+        private Button button_report;
     }
 }

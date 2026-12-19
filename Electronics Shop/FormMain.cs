@@ -314,5 +314,11 @@ namespace Electronics_Shop
             var analyticsForm = new AnalyticsForm(_context);
             analyticsForm.ShowDialog();
         }
+
+        private void button_report_Click(object sender, EventArgs e)
+        {
+            var reportForm = new FormReport(_context);
+            reportForm.ShowDialog();
+        }
     }
 }

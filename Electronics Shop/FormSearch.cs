@@ -21,6 +21,10 @@ namespace Electronics_Shop
             InitializeComponent();
             _context = context;
 
+            comboBoxTables_why_BD.SelectedIndexChanged -= comboBoxTables_why_BD_SelectedIndexChanged;
+            comboBoxTables_why_BD.SelectedIndexChanged += comboBoxTables_why_BD_SelectedIndexChanged;
+
+
             comboBoxTables_why_BD.SelectedItem = currentTable;
             SetupPanel();
         }
